@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tay Nail Designer</title>
+<style>
+  :root{
+    --pink:#f7d9dd;
+    --pink-soft:#fbeaec;
+    --gold:#c9a15a;
+    --gold-dark:#a9803f;
+    --nude:#f3e4d7;
+    --white:#ffffff;
+    --text:#4a3b36;
+    --text-light:#8a7a73;
+    --shadow: 0 10px 30px rgba(180,140,120,0.15);
+    --radius: 22px;
+    --bg: linear-gradient(180deg,#fff7f8 0%, #fdf1ea 100%);
+  }
+  [data-theme="dark"]{
+    --pink:#5a3a41;
+    --pink-soft:#3a2a2c;
+    --gold:#d4af7a;
+    --gold-dark:#e2c290;
+    --nude:#3a2f2a;
+    --white:#241c1a;
+    --text:#f3e7e2;
+    --text-light:#c9b6ae;
+    --shadow: 0 10px 30px rgba(0,0,0,0.4);
+    --bg: linear-gradient(180deg,#1c1414 0%, #241a17 100%);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    min-height:100vh;
+    transition: background .4s ease, color .4s ease;
+  }
+  .app{
+    max-width:480px;
+    margin:0 auto;
+    min-height:100vh;
+    background: var(--white);
+    position:relative;
+    box-shadow: var(--shadow);
+    padding-bottom:90px;
+    overflow-x:hidden;
+  }
+  /* Header */
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 20px;
+    position:sticky; top:0; z-index:50;
+    background: var(--white);
+    border-bottom:1px solid var(--pink-soft);
+  }
+  .brand{display:flex; align-items:center; gap:10px;}
+  .brand img{width:38px; height:38px; border-radius:50%; object-fit:cover;}
+  .brand span{font-family:'Brush Script MT', cursive; font-size:22px; color:var(--gold-dark); font-weight:bold;}
+  .theme-toggle{
+    width:42px; height:42px; border-radius:50%;
+    background:var(--nude); border:none; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    font-size:18px;
+    transition: transform .3s;
+  }
+  .theme-toggle:active{ transform:scale(0.9); }
+
+  section{ display:none; padding:20px; animation: fadeIn .4s ease; }
+  section.active{ display:block; }
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);} }
+
+  /* Home */
+  .banner{
+    position:relative; border-radius:var(--radius); overflow:hidden;
+    height:220px; margin-bottom:18px; box-shadow:var(--shadow);
+  }
+  .banner img{width:100%; height:100%; object-fit:cover;}
+  .banner .overlay{
+    position:absolute; inset:0;
+    background:linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(60,30,30,0.55) 100%);
+    display:flex; align-items:flex-end; padding:16px;
+  }
+  .banner .overlay h2{ color:#fff; font-size:20px; font-weight:600; text-shadow:0 2px 8px rgba(0,0,0,.4);}
+
+  .welcome{
+    background:var(--pink-soft);
+    border-radius:var(--radius);
+    padding:18px 20px;
+    margin-bottom:20px;
+    border:1px solid var(--pink);
+  }
+  .welcome p{ font-size:14.5px; line-height:1.5; color:var(--text); }
+  .welcome b{ color:var(--gold-dark); }
+
+  .cta-row{ display:flex; gap:12px; margin-bottom:22px; }
+  .btn{
+    flex:1;
+    padding:14px 10px;
+    border-radius:16px;
+    border:none;
+    font-weight:600;
+    font-size:14px;
+    cursor:pointer;
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    transition: transform .2s, box-shadow .2s;
+  }
+  .btn:active{ transform:scale(0.96); }
+  .btn-primary{ background:linear-gradient(135deg,var(--gold),var(--gold-dark)); color:#fff; box-shadow:0 8px 18px rgba(180,140,80,0.35);}
+  .btn-whatsapp{ background:#25D366; color:#fff; box-shadow:0 8px 18px rgba(37,211,102,0.3);}
+  .btn-outline{ background:transparent; border:1.5px solid var(--gold); color:var(--gold-dark); }
+  .btn-full{ width:100%; }
+
+  .section-title{
+    font-size:18px; font-weight:700; color:var(--text);
+    margin: 18px 0 12px 0;
+    display:flex; align-items:center; gap:8px;
+  }
+  .section-title::before{
+    content:''; width:6px; height:18px; background:var(--gold); border-radius:4px; display:inline-block;
+  }
+
+  /* Bottom nav */
+  .bottom-nav{
+    position:fixed; bottom:0; left:50%; transform:translateX(-50%);
+    max-width:480px; width:100%;
+    background:var(--white);
+    border-top:1px solid var(--pink-soft);
+    display:flex; justify-content:space-around;
+    padding:8px 4px 10px;
+    z-index:100;
+  }
+  .nav-item{
+    background:none; border:none; display:flex; flex-direction:column; align-items:center;
+    gap:3px; font-size:10px; color:var(--text-light); cursor:pointer; flex:1;
+    padding:4px 0; border-radius:10px; transition: color .2s;
+  }
+  .nav-item .icon{ font-size:19px; }
+  .nav-item.active{ color:var(--gold-dark); font-weight:700; }
+
+  /* Cards - services */
+  .card{
+    background:var(--white);
+    border:1px solid var(--pink-soft);
+    border-radius:18px;
+    padding:14px;
+    display:flex; gap:12px;
+    margin-bottom:14px;
+    box-shadow: 0 6px 16px rgba(180,140,120,0.08);
+    transition: transform .2s;
+  }
+  .card:active{ transform:scale(0.98); }
+  .card img{ width:78px; height:78px; border-radius:14px; object-fit:cover; flex-shrink:0;}
+  .card-info{ flex:1; display:flex; flex-direction:column; justify-content:center; }
+  .card-info h4{ font-size:15px; margin-bottom:4px; }
+  .card-info p{ font-size:12.5px; color:var(--text-light); margin-bottom:6px; line-height:1.3;}
+  .price{ color:var(--gold-dark); font-weight:700; font-size:14px; }
+  .fav-btn{ background:none; border:none; font-size:18px; cursor:pointer; color:var(--pink); align-self:flex-start; }
+  .fav-btn.active{ color:#e0607a; }
+
+  /* Promotions */
+  .promo{
+    background:linear-gradient(135deg,var(--gold),var(--gold-dark));
+    color:#fff; border-radius:18px; padding:18px; margin-bottom:14px;
+    box-shadow:0 8px 20px rgba(180,140,80,0.3);
+  }
+  .promo h4{ font-size:15px; margin-bottom:6px;}
+  .promo p{ font-size:13px; opacity:.95;}
+
+  /* Gallery */
+  .gallery-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .gallery-grid img{ width:100%; height:100px; object-fit:cover; border-radius:12px; cursor:pointer; transition:transform .2s;}
+  .gallery-grid img:active{ transform:scale(0.95); }
+  .lightbox{
+    position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:999;
+    display:none; align-items:center; justify-content:center; padding:20px;
+  }
+  .lightbox.active{ display:flex; }
+  .lightbox img{ max-width:100%; max-height:80%; border-radius:14px; }
+  .lightbox-close{ position:absolute; top:24px; right:24px; color:#fff; font-size:28px; background:none; border:none; cursor:pointer;}
+
+  /* Forms */
+  label{ font-size:12.5px; color:var(--text-light); display:block; margin-bottom:4px; margin-top:12px; font-weight:600;}
+  input,select,textarea{
+    width:100%; padding:12px 14px; border-radius:12px;
+    border:1.5px solid var(--pink-soft); background:var(--pink-soft);
+    font-size:14px; color:var(--text); outline:none; font-family:inherit;
+    transition:border .2s;
+  }
+  input:focus, select:focus, textarea:focus{ border-color:var(--gold); }
+  textarea{ resize:vertical; min-height:70px; }
+
+  .success-box{
+    background:var(--pink-soft); border:1px solid var(--gold);
+    border-radius:16px; padding:18px; text-align:center; margin-top:16px;
+    display:none;
+  }
+  .success-box.show{ display:block; animation:fadeIn .4s ease; }
+  .success-box .check{ font-size:38px; margin-bottom:8px; }
+
+  /* Payment */
+  .pay-when-row{ display:flex; gap:10px; margin-top:8px; }
+  .pay-when-btn, .pay-method-btn{
+    flex:1; padding:12px 6px; border-radius:14px; border:1.5px solid var(--pink-soft);
+    background:var(--pink-soft); color:var(--text); font-size:12.5px; font-weight:600; cursor:pointer;
+    transition: all .2s;
+  }
+  .pay-when-btn.active, .pay-method-btn.active{
+    background:linear-gradient(135deg,var(--gold),var(--gold-dark)); color:#fff; border-color:var(--gold-dark);
+    box-shadow:0 6px 14px rgba(180,140,80,0.3);
+  }
+  .pay-method-row{ display:flex; gap:8px; margin-top:8px; }
+  .pay-detail-box{
+    background:var(--pink-soft); border:1px dashed var(--gold); border-radius:16px;
+    padding:16px; margin-top:12px; animation:fadeIn .3s ease;
+  }
+  .qr-placeholder{
+    width:140px; height:140px; margin:0 auto 10px; background:repeating-linear-gradient(45deg,var(--white),var(--white) 6px, var(--pink-soft) 6px, var(--pink-soft) 12px);
+    border:2px solid var(--gold); border-radius:12px; display:flex; align-items:center; justify-content:center;
+    text-align:center; font-size:11px; font-weight:700; color:var(--gold-dark); padding:8px;
+  }
+  .pix-key{
+    background:var(--white); border:1px solid var(--gold); border-radius:10px; padding:10px;
+    text-align:center; font-size:12.5px; font-weight:600; color:var(--gold-dark); cursor:pointer; margin-top:6px;
+  }
+  .order-summary{
+    background:var(--nude); border-radius:16px; padding:14px 16px; margin-top:18px;
+    border:1px solid var(--gold);
+  }
+  .os-row{ display:flex; justify-content:space-between; font-size:13px; padding:4px 0; color:var(--text); }
+  .os-total{ border-top:1px dashed var(--gold); margin-top:6px; padding-top:8px; font-size:16px; font-weight:800; color:var(--gold-dark); }
+
+  /* Reviews */
+  .review-card{ background:var(--pink-soft); border-radius:16px; padding:14px; margin-bottom:12px; }
+  .stars{ color:var(--gold); font-size:15px; margin-bottom:4px; }
+  .review-card b{ font-size:13.5px; }
+  .review-card p{ font-size:13px; color:var(--text-light); margin-top:4px; }
+  .star-input{ display:flex; gap:6px; font-size:26px; margin:10px 0; cursor:pointer; }
+  .star-input span{ color:#ddd; transition:color .2s; }
+  .star-input span.filled{ color:var(--gold); }
+
+  /* Contact */
+  .contact-item{
+    display:flex; align-items:center; gap:14px; background:var(--pink-soft);
+    padding:14px; border-radius:16px; margin-bottom:12px; cursor:pointer; text-decoration:none; color:var(--text);
+  }
+  .contact-item .ic{ font-size:22px; width:36px; height:36px; border-radius:50%; background:var(--white); display:flex; align-items:center; justify-content:center;}
+
+  /* Profile */
+  .profile-header{ display:flex; align-items:center; gap:14px; margin-bottom:18px; }
+  .avatar{ width:64px; height:64px; border-radius:50%; background:var(--gold); color:#fff; display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:700;}
+  .list-item{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:14px 16px; background:var(--pink-soft); border-radius:14px; margin-bottom:10px; font-size:14px; cursor:pointer;
+  }
+  .badge{ background:var(--gold); color:#fff; font-size:11px; padding:2px 8px; border-radius:10px;}
+
+  .loyalty-track{ display:flex; gap:6px; margin:12px 0; flex-wrap:wrap;}
+  .loyalty-dot{ width:26px; height:26px; border-radius:50%; background:var(--pink-soft); border:1.5px solid var(--gold); display:flex; align-items:center; justify-content:center; font-size:12px; color:var(--gold-dark);}
+  .loyalty-dot.done{ background:var(--gold); color:#fff; }
+
+  /* Admin */
+  .admin-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px;}
+  .stat-card{ background:var(--pink-soft); border-radius:16px; padding:14px; text-align:center; }
+  .stat-card .num{ font-size:20px; font-weight:800; color:var(--gold-dark); }
+  .stat-card .lbl{ font-size:11.5px; color:var(--text-light); margin-top:2px;}
+  .booking-row{ background:var(--pink-soft); border-radius:14px; padding:12px 14px; margin-bottom:10px; }
+  .booking-row .top{ display:flex; justify-content:space-between; font-size:13.5px; font-weight:600; margin-bottom:4px;}
+  .booking-row .meta{ font-size:12px; color:var(--text-light); margin-bottom:8px;}
+  .row-actions{ display:flex; gap:8px; }
+  .row-actions button{ flex:1; padding:7px; border-radius:10px; border:none; font-size:12px; font-weight:600; cursor:pointer; }
+  .approve{ background:#4caf7d; color:#fff; }
+  .cancel{ background:#e0607a; color:#fff; }
+  .status{ font-size:11px; padding:2px 8px; border-radius:10px; }
+  .status.pendente{ background:#f5d98a55; color:#a9803f;}
+  .status.confirmado{ background:#4caf7d33; color:#2f7a55;}
+  .status.cancelado{ background:#e0607a33; color:#c0384f;}
+  .status.reembolsado{ background:#8a6bd633; color:#5b3fa0;}
+
+  .pay-filters{ display:flex; flex-direction:column; gap:10px; margin-bottom:14px; }
+  .pay-filters input, .pay-filters select{ margin-top:0; }
+  .pay-summary-row{ display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap; }
+  .pay-summary-chip{
+    flex:1; min-width:100px; background:var(--nude); border:1px solid var(--gold); border-radius:14px;
+    padding:10px; text-align:center;
+  }
+  .pay-summary-chip .n{ font-size:16px; font-weight:800; color:var(--gold-dark); }
+  .pay-summary-chip .l{ font-size:10.5px; color:var(--text-light); margin-top:2px; }
+  .payment-row{ background:var(--pink-soft); border-radius:14px; padding:12px 14px; margin-bottom:10px; }
+  .payment-row .top{ display:flex; justify-content:space-between; font-size:13.5px; font-weight:600; margin-bottom:4px;}
+  .payment-row .meta{ font-size:12px; color:var(--text-light); margin-bottom:8px;}
+  .payment-row .amt{ color:var(--gold-dark); font-weight:700; }
+
+  .finance-card{
+    background:var(--pink-soft); border:1px solid var(--pink); border-radius:18px;
+    padding:16px; margin-bottom:16px;
+  }
+  .finance-header{
+    display:flex; justify-content:space-between; align-items:center;
+    font-size:13.5px; font-weight:700; color:var(--text); margin-bottom:10px;
+  }
+  .finance-header select{ width:auto; padding:6px 10px; font-size:11.5px; }
+  #revenueChart{ width:100%; display:block; }
+  .chart-legend{ font-size:11px; color:var(--text-light); margin-top:10px; text-align:center; }
+  .chart-legend .dot{ display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:3px; vertical-align:middle;}
+  .chart-legend .dot.pago{ background:#4caf7d; }
+  .chart-legend .dot.pendente{ background:#c9a15a; }
+  .chart-legend .dot.reembolsado{ background:#8a6bd6; }
+
+  .method-table{ width:100%; border-collapse:collapse; font-size:12.5px; }
+  .method-table th{ text-align:left; color:var(--text-light); font-weight:600; padding:6px 4px; border-bottom:1.5px solid var(--gold); font-size:11.5px;}
+  .method-table td{ padding:9px 4px; border-bottom:1px solid var(--pink); color:var(--text); }
+  .method-table tr:last-child td{ border-bottom:none; }
+  .method-table td.val{ color:var(--gold-dark); font-weight:700; }
+  .method-table .bar-wrap{ background:var(--nude); border-radius:6px; height:6px; margin-top:4px; overflow:hidden; }
+  .method-table .bar-fill{ height:100%; background:linear-gradient(90deg,var(--gold),var(--gold-dark)); border-radius:6px; }
+  .method-table tfoot td{ font-weight:800; color:var(--text); border-top:1.5px solid var(--gold); border-bottom:none; }
+
+  .login-screen{
+    position:fixed; inset:0; background:var(--bg); z-index:2000;
+    display:flex; align-items:center; justify-content:center; flex-direction:column; padding:30px;
+    max-width:480px; margin:0 auto;
+  }
+  .login-screen img{ width:130px; margin-bottom:14px;}
+  .login-screen h1{ font-family:'Brush Script MT', cursive; color:var(--gold-dark); font-size:34px;}
+  .login-screen .sub{ color:var(--text-light); font-size:13px; margin-bottom:26px; letter-spacing:1px;}
+  .login-btn{ width:100%; max-width:320px; padding:13px; border-radius:14px; border:1.5px solid var(--pink-soft); background:var(--white); margin-bottom:10px; font-size:14px; font-weight:600; display:flex; align-items:center; justify-content:center; gap:10px; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,0.05);}
+
+  .toast{
+    position:fixed; bottom:100px; left:50%; transform:translateX(-50%);
+    background:var(--gold-dark); color:#fff; padding:12px 20px; border-radius:30px;
+    font-size:13px; z-index:3000; opacity:0; transition:opacity .3s; box-shadow:0 6px 16px rgba(0,0,0,0.2);
+    max-width:90%; text-align:center;
+  }
+  .toast.show{ opacity:1; }
+</style>
+</head>
+<body>
+
+<div id="loginScreen" class="login-screen">
+  <img src="logo.png" alt="Tay Nail Designer">
+  <div class="sub">✨ NAIL DESIGNER ✨</div>
+  <button class="login-btn" onclick="doLogin()">🔵 Continuar com Google</button>
+  <button class="login-btn" onclick="doLogin()"> Continuar com Apple</button>
+  <button class="login-btn" onclick="doLogin()">✉️ Continuar com e-mail</button>
+  <p style="font-size:11px;color:var(--text-light);margin-top:10px;">Ao continuar você concorda com nossos termos.</p>
+</div>
+
+<div class="app" id="mainApp" style="display:none;">
+  <div class="topbar">
+    <div class="brand">
+      <img src="logo.png">
+      <span>Tay Nail Designer</span>
+    </div>
+    <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">🌙</button>
+  </div>
+
+  <!-- HOME -->
+  <section id="home" class="active">
+    <div class="banner">
+      <img src="https://images.unsplash.com/photo-1604654894610-df63bc536371?w=800&q=80" alt="Unhas em gel">
+      <div class="overlay"><h2>Alongamento em Gel & Design Exclusivo</h2></div>
+    </div>
+    <div class="welcome">
+      <p>Realce sua beleza com unhas impecáveis. <b>Agende seu horário</b> e tenha um atendimento exclusivo. 💅✨</p>
+    </div>
+    <div class="cta-row">
+      <button class="btn btn-primary" onclick="goTo('booking')">📅 Agendar Agora</button>
+      <button class="btn btn-whatsapp" onclick="openWhats()">💬 WhatsApp</button>
+    </div>
+
+    <div class="section-title">Promoções em destaque</div>
+    <div class="promo"><h4>💛 Alongamento em Gel</h4><p>A partir de R$ 59,99 — vagas limitadas!</p></div>
+    <div class="promo" style="background:linear-gradient(135deg,#e7b7c2,#c98a9c);"><h4>🎀 Nova cliente</h4><p>10% de desconto no primeiro atendimento.</p></div>
+
+    <div class="section-title">Serviços em destaque</div>
+    <div id="homeServices"></div>
+  </section>
+
+  <!-- SERVICES -->
+  <section id="services">
+    <div class="section-title">Nossos Serviços</div>
+    <div id="serviceList"></div>
+  </section>
+
+  <!-- BOOKING -->
+  <section id="booking">
+    <div class="section-title">Agendar Horário</div>
+    <form id="bookingForm" onsubmit="return submitBooking(event)">
+      <label>Serviço</label>
+      <select id="bkService" onchange="updateOrderSummary()" required></select>
+
+      <label>Data</label>
+      <input type="date" id="bkDate" required>
+
+      <label>Horário</label>
+      <select id="bkTime" required>
+        <option>09:00</option><option>10:00</option><option>11:00</option>
+        <option>13:00</option><option>14:00</option><option>15:00</option>
+        <option>16:00</option><option>17:00</option><option>18:00</option>
+      </select>
+
+      <label>Nome completo</label>
+      <input type="text" id="bkName" placeholder="Seu nome" required>
+
+      <label>Telefone</label>
+      <input type="tel" id="bkPhone" placeholder="(00) 00000-0000" required>
+
+      <label>Observações</label>
+      <textarea id="bkNotes" placeholder="Alguma observação? (opcional)"></textarea>
+
+      <label>Cupom de desconto (opcional)</label>
+      <input type="text" id="bkCoupon" placeholder="Ex: BEMVINDA10" oninput="updateOrderSummary()">
+
+      <div class="section-title" style="margin-top:20px;">Pagamento</div>
+
+      <label>Quando deseja pagar?</label>
+      <div class="pay-when-row">
+        <button type="button" class="pay-when-btn active" id="payWhenNow" onclick="setPayWhen('agora')">💳 Pagar Agora</button>
+        <button type="button" class="pay-when-btn" id="payWhenLater" onclick="setPayWhen('local')">📍 Pagar no Local/Data</button>
+      </div>
+
+      <div id="payMethodBlock">
+        <label>Forma de pagamento</label>
+        <div class="pay-method-row">
+          <button type="button" class="pay-method-btn active" data-m="pix" onclick="setPayMethod('pix')">🔑 Pix</button>
+          <button type="button" class="pay-method-btn" data-m="credito" onclick="setPayMethod('credito')">💳 Crédito</button>
+          <button type="button" class="pay-method-btn" data-m="debito" onclick="setPayMethod('debito')">🏧 Débito</button>
+        </div>
+
+        <div id="pixBlock" class="pay-detail-box">
+          <div class="qr-placeholder">▦ QR CODE PIX ▦</div>
+          <p style="font-size:12px;color:var(--text-light);text-align:center;">Escaneie o código ou copie a chave abaixo para pagar via Pix.</p>
+          <div class="pix-key" onclick="copyPixKey()">taynaildesigner@pix.com.br &nbsp; 📋</div>
+        </div>
+
+        <div id="cardBlock" class="pay-detail-box" style="display:none;">
+          <label>Número do cartão</label>
+          <input type="text" id="cardNumber" placeholder="0000 0000 0000 0000" maxlength="19">
+          <div style="display:flex; gap:10px;">
+            <div style="flex:1;"><label>Validade</label><input type="text" id="cardExpiry" placeholder="MM/AA" maxlength="5"></div>
+            <div style="flex:1;"><label>CVV</label><input type="text" id="cardCvv" placeholder="000" maxlength="4"></div>
+          </div>
+          <label>Nome impresso no cartão</label>
+          <input type="text" id="cardName" placeholder="Nome completo">
+        </div>
+      </div>
+
+      <div class="order-summary" id="orderSummary">
+        <div class="os-row"><span>Serviço</span><span id="osService">-</span></div>
+        <div class="os-row"><span>Subtotal</span><span id="osSubtotal">R$ 0,00</span></div>
+        <div class="os-row" id="osDiscountRow" style="display:none;"><span>Desconto</span><span id="osDiscount">- R$ 0,00</span></div>
+        <div class="os-row os-total"><span>Total a pagar</span><span id="osTotal">R$ 0,00</span></div>
+        <div class="os-row" style="font-size:11.5px;color:var(--text-light);"><span id="osPayWhenLabel">Pagamento: agora via Pix</span></div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-full" style="margin-top:18px;">Confirmar Agendamento</button>
+    </form>
+    <div class="success-box" id="bookingSuccess">
+      <div class="check">✅</div>
+      <p><b>Seu horário foi solicitado com sucesso.</b><br>Em breve entraremos em contato para confirmar.</p>
+      <p id="successPaymentInfo" style="margin-top:10px;font-size:13px;color:var(--gold-dark);font-weight:600;"></p>
+      <button class="btn btn-outline btn-full" style="margin-top:14px;" onclick="goTo('home')">Voltar ao início</button>
+    </div>
+  </section>
+
+  <!-- PROMOTIONS -->
+  <section id="promotions">
+    <div class="section-title">Promoções</div>
+    <div class="promo"><h4>💛 Alongamento em Gel</h4><p>A partir de R$ 59,99. Aproveite antes que acabe!</p></div>
+    <div class="promo" style="background:linear-gradient(135deg,#e7b7c2,#c98a9c);"><h4>🎀 Desconto para novas clientes</h4><p>10% OFF no primeiro atendimento agendado pelo app.</p></div>
+    <div class="promo" style="background:linear-gradient(135deg,#d9b98b,#a9803f);"><h4>🤝 Programa de Indicação</h4><p>Indique uma amiga e ganhe R$ 10 de desconto na próxima visita.</p></div>
+    <div class="promo" style="background:linear-gradient(135deg,#c9a15a,#8a6b3a);"><h4>🏆 Fidelidade Tay</h4><p>A cada 10 atendimentos, ganhe um serviço de cortesia!</p></div>
+  </section>
+
+  <!-- GALLERY -->
+  <section id="gallery">
+    <div class="section-title">Galeria de Trabalhos</div>
+    <div class="gallery-grid" id="galleryGrid"></div>
+  </section>
+
+  <!-- REVIEWS -->
+  <section id="reviews">
+    <div class="section-title">Avaliações</div>
+    <form onsubmit="return submitReview(event)">
+      <label>Sua nota</label>
+      <div class="star-input" id="starInput">
+        <span data-v="1">★</span><span data-v="2">★</span><span data-v="3">★</span><span data-v="4">★</span><span data-v="5">★</span>
+      </div>
+      <label>Nome</label>
+      <input type="text" id="revName" placeholder="Seu nome" required>
+      <label>Comentário</label>
+      <textarea id="revText" placeholder="Conte como foi sua experiência" required></textarea>
+      <button type="submit" class="btn btn-primary btn-full" style="margin-top:14px;">Enviar Avaliação</button>
+    </form>
+    <div class="section-title">O que dizem nossas clientes</div>
+    <div id="reviewList"></div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="section-title">Contato</div>
+    <a class="contact-item" href="#" onclick="openWhats();return false;"><div class="ic">💬</div><div><b>WhatsApp</b><br><span style="font-size:12px;color:var(--text-light)">Fale diretamente conosco</span></div></a>
+    <a class="contact-item" href="https://instagram.com/taynaildesigner" target="_blank"><div class="ic">📸</div><div><b>Instagram</b><br><span style="font-size:12px;color:var(--text-light)">@taynaildesigner</span></div></a>
+    <a class="contact-item" href="https://maps.google.com" target="_blank"><div class="ic">📍</div><div><b>Localização</b><br><span style="font-size:12px;color:var(--text-light)">Ver no Google Maps</span></div></a>
+  </section>
+
+  <!-- PROFILE -->
+  <section id="profile">
+    <div class="profile-header">
+      <div class="avatar" id="avatarInitial">T</div>
+      <div><h3 id="profileName">Minha Conta</h3><p style="font-size:12px;color:var(--text-light)">Cliente Tay Nail Designer</p></div>
+    </div>
+
+    <div class="section-title">Programa de Fidelidade</div>
+    <p style="font-size:13px;color:var(--text-light);margin-bottom:6px;">A cada 10 atendimentos você ganha um benefício exclusivo!</p>
+    <div class="loyalty-track" id="loyaltyTrack"></div>
+
+    <div class="section-title">Menu</div>
+    <div class="list-item" onclick="showToast('Histórico de agendamentos em breve!')">📖 Histórico de Agendamentos <span>›</span></div>
+    <div class="list-item" onclick="goTo('services')">💖 Serviços Favoritos <span id="favCount" class="badge">0</span></div>
+    <div class="list-item" onclick="showToast('Edição de dados em breve!')">✏️ Editar Dados Pessoais <span>›</span></div>
+    <div class="list-item" onclick="toggleNotif()">🔔 Notificações <span id="notifState">Ativadas</span></div>
+    <div class="list-item" onclick="goTo('admin')">🛠️ Painel Administrativo <span>›</span></div>
+  </section>
+
+  <!-- ADMIN -->
+  <section id="admin">
+    <div class="section-title">Painel Administrativo</div>
+    <div class="admin-grid">
+      <div class="stat-card"><div class="num" id="statBookings">0</div><div class="lbl">Agendamentos</div></div>
+      <div class="stat-card"><div class="num" id="statClients">0</div><div class="lbl">Clientes</div></div>
+      <div class="stat-card"><div class="num" id="statRevenue">R$0</div><div class="lbl">Faturamento previsto</div></div>
+      <div class="stat-card"><div class="num" id="statRating">5.0</div><div class="lbl">Avaliação média</div></div>
+    </div>
+
+    <div class="section-title">Agenda / Agendamentos</div>
+    <div id="adminBookings"></div>
+
+    <div class="section-title">Gerenciar Serviços</div>
+    <form onsubmit="return addService(event)">
+      <label>Nome do serviço</label>
+      <input type="text" id="newServiceName" placeholder="Ex: Spa das Mãos" required>
+      <label>Preço (R$)</label>
+      <input type="number" id="newServicePrice" step="0.01" placeholder="0.00" required>
+      <button type="submit" class="btn btn-outline btn-full" style="margin-top:12px;">+ Adicionar Serviço</button>
+    </form>
+
+    <div class="section-title">Editar Preços</div>
+    <div id="adminServicePrices"></div>
+
+    <div class="section-title">Análise Financeira</div>
+    <div class="finance-card">
+      <div class="finance-header">
+        <span>Receita Mensal</span>
+        <select id="chartRangeSelect" onchange="renderFinanceChart()">
+          <option value="6">Últimos 6 meses</option>
+          <option value="12">Últimos 12 meses</option>
+        </select>
+      </div>
+      <canvas id="revenueChart" height="180"></canvas>
+      <div class="chart-legend"><span class="dot pago"></span> Pago &nbsp; <span class="dot pendente"></span> Pendente &nbsp; <span class="dot reembolsado"></span> Reembolsado</div>
+    </div>
+
+    <div class="section-title">Faturamento por Forma de Pagamento</div>
+    <div class="finance-card">
+      <table class="method-table" id="methodTable"></table>
+    </div>
+
+    <div class="section-title">Histórico de Pagamentos</div>
+    <div class="pay-filters">
+      <input type="date" id="filterDate" onchange="renderPaymentHistory()">
+      <input type="text" id="filterClient" placeholder="Filtrar por cliente..." oninput="renderPaymentHistory()">
+      <select id="filterMethod" onchange="renderPaymentHistory()">
+        <option value="">Todas as formas</option>
+        <option value="pix">Pix</option>
+        <option value="credito">Cartão de Crédito</option>
+        <option value="debito">Cartão de Débito</option>
+        <option value="local">A pagar no local</option>
+      </select>
+      <select id="filterStatus" onchange="renderPaymentHistory()">
+        <option value="">Todos os status</option>
+        <option value="pago">Pago</option>
+        <option value="pendente">Pendente</option>
+        <option value="reembolsado">Reembolsado</option>
+      </select>
+      <button type="button" class="btn btn-outline btn-full" style="margin-top:4px;" onclick="clearPaymentFilters()">Limpar filtros</button>
+    </div>
+
+    <div class="pay-summary-row" id="paySummaryRow"></div>
+
+    <div id="paymentHistoryList"></div>
+  </section>
+
+</div>
+
+<div class="lightbox" id="lightbox">
+  <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+  <img id="lightboxImg" src="">
+</div>
+
+<div class="bottom-nav" id="bottomNav"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------------- DATA ---------------- */
+const WHATS_NUMBER = "5511999999999";
+
+let services = JSON.parse(localStorage.getItem('tay_services')) || [
+  {id:1, name:"Alongamento em Gel", desc:"Alongamento resistente e natural com acabamento perfeito.", price:59.99, img:"https://images.unsplash.com/photo-1604654894610-df63bc536371?w=300&q=80"},
+  {id:2, name:"Postiça Realista", desc:"Efeito natural com aplicação de postiças de alta qualidade.", price:69.90, img:"https://images.unsplash.com/photo-1610992015732-2449b0dd2b8f?w=300&q=80"},
+  {id:3, name:"Manutenção", desc:"Manutenção do alongamento com retoque perfeito.", price:45.00, img:"https://images.unsplash.com/photo-1519014816548-bf5fe059798b?w=300&q=80"},
+  {id:4, name:"Blindagem", desc:"Fortalecimento e proteção da unha natural.", price:50.00, img:"https://images.unsplash.com/photo-1607779097040-26e80aa78e66?w=300&q=80"},
+  {id:5, name:"Banho em Gel", desc:"Camada de gel para brilho e resistência extra.", price:40.00, img:"https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=300&q=80"},
+  {id:6, name:"Esmaltação em Gel", desc:"Esmaltação de longa duração com brilho intenso.", price:35.00, img:"https://images.unsplash.com/photo-1600428853876-fb5a850b444c?w=300&q=80"},
+  {id:7, name:"Nail Art", desc:"Desenhos artísticos personalizados para suas unhas.", price:25.00, img:"https://images.unsplash.com/photo-1632344004344-9d5f3cf1b23f?w=300&q=80"},
+  {id:8, name:"Decoração Personalizada", desc:"Decoração exclusiva conforme seu estilo.", price:20.00, img:"https://images.unsplash.com/photo-1519415943484-9fa1873496d4?w=300&q=80"}
+];
+
+let bookings = JSON.parse(localStorage.getItem('tay_bookings')) || [];
+let reviews = JSON.parse(localStorage.getItem('tay_reviews')) || [
+  {name:"Ana Paula", rating:5, text:"Amei o resultado! Unhas perfeitas e atendimento nota 10."},
+  {name:"Camila R.", rating:5, text:"Profissional maravilhosa, super caprichosa e pontual."},
+  {name:"Beatriz S.", rating:4, text:"Adorei o nail art, super delicado e bem feito."}
+];
+let favorites = JSON.parse(localStorage.getItem('tay_favorites')) || [];
+let notifOn = JSON.parse(localStorage.getItem('tay_notif') ?? 'true');
+let selectedStars = 0;
+
+const galleryImages = [
+  "https://images.unsplash.com/photo-1604654894610-df63bc536371?w=300&q=80",
+  "https://images.unsplash.com/photo-1610992015732-2449b0dd2b8f?w=300&q=80",
+  "https://images.unsplash.com/photo-1519014816548-bf5fe059798b?w=300&q=80",
+  "https://images.unsplash.com/photo-1607779097040-26e80aa78e66?w=300&q=80",
+  "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=300&q=80",
+  "https://images.unsplash.com/photo-1600428853876-fb5a850b444c?w=300&q=80",
+  "https://images.unsplash.com/photo-1632344004344-9d5f3cf1b23f?w=300&q=80",
+  "https://images.unsplash.com/photo-1519415943484-9fa1873496d4?w=300&q=80",
+  "https://images.unsplash.com/photo-1604902396830-aca29e19b067?w=300&q=80"
+];
+
+function save(){
+  localStorage.setItem('tay_services', JSON.stringify(services));
+  localStorage.setItem('tay_bookings', JSON.stringify(bookings));
+  localStorage.setItem('tay_reviews', JSON.stringify(reviews));
+  localStorage.setItem('tay_favorites', JSON.stringify(favorites));
+  localStorage.setItem('tay_notif', JSON.stringify(notifOn));
+}
+
+/* ---------------- NAV ---------------- */
+const navItems = [
+  {id:'home', icon:'🏠', label:'Início'},
+  {id:'services', icon:'💅', label:'Serviços'},
+  {id:'booking', icon:'📅', label:'Agendar'},
+  {id:'gallery', icon:'🖼️', label:'Galeria'},
+  {id:'profile', icon:'👤', label:'Perfil'}
+];
+function renderNav(){
+  const nav = document.getElementById('bottomNav');
+  nav.innerHTML = navItems.map(n=>`
+    <button class="nav-item" data-id="${n.id}" onclick="goTo('${n.id}')">
+      <span class="icon">${n.icon}</span><span>${n.label}</span>
+    </button>`).join('');
+}
+function goTo(id){
+  document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active', b.dataset.id===id));
+  window.scrollTo(0,0);
+  document.getElementById('mainApp').scrollTop = 0;
+  if(id==='booking'){
+    document.getElementById('bookingForm').style.display='block';
+    document.getElementById('bookingSuccess').classList.remove('show');
+    document.getElementById('bookingForm').reset();
+    setPayWhen('agora'); setPayMethod('pix');
+    populateBookingSelect();
+  }
+  if(id==='admin'){ renderAdmin(); }
+}
+
+/* ---------------- LOGIN ---------------- */
+function doLogin(){
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('mainApp').style.display='block';
+  showToast('Bem-vinda à Tay Nail Designer! 💅');
+}
+
+/* ---------------- THEME ---------------- */
+function toggleTheme(){
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme')==='dark';
+  html.setAttribute('data-theme', isDark? '': 'dark');
+  document.getElementById('themeBtn').textContent = isDark? '🌙':'☀️';
+  localStorage.setItem('tay_theme', isDark?'light':'dark');
+}
+if(localStorage.getItem('tay_theme')==='dark'){
+  document.documentElement.setAttribute('data-theme','dark');
+}
+
+/* ---------------- SERVICES RENDER ---------------- */
+function renderServices(){
+  const list = document.getElementById('serviceList');
+  const home = document.getElementById('homeServices');
+  const cardHtml = (s, short)=>`
+    <div class="card">
+      <img src="${s.img}" alt="${s.name}">
+      <div class="card-info">
+        <h4>${s.name}</h4>
+        <p>${short? s.desc.slice(0,40)+'...' : s.desc}</p>
+        <span class="price">R$ ${Number(s.price).toFixed(2)}</span>
+      </div>
+      <button class="fav-btn ${favorites.includes(s.id)?'active':''}" onclick="toggleFav(${s.id})">♥</button>
+    </div>`;
+  list.innerHTML = services.map(s=>cardHtml(s,false)).join('');
+  home.innerHTML = services.slice(0,3).map(s=>cardHtml(s,true)).join('');
+}
+function toggleFav(id){
+  if(favorites.includes(id)) favorites = favorites.filter(f=>f!==id);
+  else favorites.push(id);
+  save(); renderServices(); updateFavCount();
+}
+function updateFavCount(){ document.getElementById('favCount').textContent = favorites.length; }
+
+/* ---------------- GALLERY ---------------- */
+function renderGallery(){
+  document.getElementById('galleryGrid').innerHTML = galleryImages.map(img=>
+    `<img src="${img}" onclick="openLightbox('${img}')">`).join('');
+}
+function openLightbox(src){ document.getElementById('lightboxImg').src=src; document.getElementById('lightbox').classList.add('active'); }
+function closeLightbox(){ document.getElementById('lightbox').classList.remove('active'); }
+
+/* ---------------- BOOKING / PAYMENT ---------------- */
+let payWhen = 'agora';
+let payMethod = 'pix';
+const coupons = { 'BEMVINDA10': 0.10, 'FIDELIDADE5': 0.05, 'INDIQUE10': 0.10 };
+
+function populateBookingSelect(){
+  const sel = document.getElementById('bkService');
+  sel.innerHTML = services.map(s=>`<option value="${s.name}" data-price="${s.price}">${s.name} - R$ ${Number(s.price).toFixed(2)}</option>`).join('');
+  const dateInput = document.getElementById('bkDate');
+  dateInput.min = new Date().toISOString().split('T')[0];
+  updateOrderSummary();
+}
+function setPayWhen(v){
+  payWhen = v;
+  document.getElementById('payWhenNow').classList.toggle('active', v==='agora');
+  document.getElementById('payWhenLater').classList.toggle('active', v==='local');
+  document.getElementById('payMethodBlock').style.display = v==='agora' ? 'block' : 'none';
+  updateOrderSummary();
+}
+function setPayMethod(m){
+  payMethod = m;
+  document.querySelectorAll('.pay-method-btn').forEach(b=>b.classList.toggle('active', b.dataset.m===m));
+  document.getElementById('pixBlock').style.display = m==='pix' ? 'block' : 'none';
+  document.getElementById('cardBlock').style.display = (m==='credito'||m==='debito') ? 'block' : 'none';
+  updateOrderSummary();
+}
+function copyPixKey(){ showToast('Chave Pix copiada: taynaildesigner@pix.com.br'); }
+
+function getSelectedServicePrice(){
+  const sel = document.getElementById('bkService');
+  const opt = sel.options[sel.selectedIndex];
+  return opt ? parseFloat(opt.dataset.price || 0) : 0;
+}
+function updateOrderSummary(){
+  const sel = document.getElementById('bkService');
+  const opt = sel.options[sel.selectedIndex];
+  const serviceName = opt ? opt.value : '-';
+  const price = getSelectedServicePrice();
+  const couponCode = (document.getElementById('bkCoupon')?.value || '').trim().toUpperCase();
+  const discountPct = coupons[couponCode] || 0;
+  const discountVal = price * discountPct;
+  const total = price - discountVal;
+
+  document.getElementById('osService').textContent = serviceName;
+  document.getElementById('osSubtotal').textContent = 'R$ ' + price.toFixed(2);
+  const discRow = document.getElementById('osDiscountRow');
+  if(discountPct>0){
+    discRow.style.display='flex';
+    document.getElementById('osDiscount').textContent = '- R$ ' + discountVal.toFixed(2);
+  } else { discRow.style.display='none'; }
+  document.getElementById('osTotal').textContent = 'R$ ' + total.toFixed(2);
+
+  const methodLabel = {pix:'Pix', credito:'Cartão de Crédito', debito:'Cartão de Débito'}[payMethod];
+  document.getElementById('osPayWhenLabel').textContent = payWhen==='agora'
+    ? `Pagamento: agora via ${methodLabel}`
+    : 'Pagamento: no dia do atendimento (local)';
+}
+
+function submitBooking(e){
+  e.preventDefault();
+  const price = getSelectedServicePrice();
+  const couponCode = (document.getElementById('bkCoupon').value || '').trim().toUpperCase();
+  const discountPct = coupons[couponCode] || 0;
+  const total = price - (price*discountPct);
+
+  const b = {
+    id: Date.now(),
+    service: document.getElementById('bkService').value,
+    date: document.getElementById('bkDate').value,
+    time: document.getElementById('bkTime').value,
+    name: document.getElementById('bkName').value,
+    phone: document.getElementById('bkPhone').value,
+    notes: document.getElementById('bkNotes').value,
+    coupon: couponCode || null,
+    total: total,
+    payWhen: payWhen,
+    payMethod: payWhen==='agora' ? payMethod : null,
+    paymentStatus: payWhen==='agora' ? 'pago' : 'pendente',
+    status: 'pendente'
+  };
+  bookings.unshift(b);
+  save();
+  document.getElementById('bookingForm').style.display='none';
+  document.getElementById('bookingSuccess').classList.add('show');
+
+  const info = payWhen==='agora'
+    ? `💳 Pagamento de R$ ${total.toFixed(2)} via ${({pix:'Pix',credito:'Cartão de Crédito',debito:'Cartão de Débito'})[payMethod]} confirmado com sucesso!`
+    : `📍 Pagamento de R$ ${total.toFixed(2)} a ser realizado no dia ${b.date||''} no atendimento.`;
+  document.getElementById('successPaymentInfo').textContent = info;
+
+  document.getElementById('profileName').textContent = b.name;
+  document.getElementById('avatarInitial').textContent = b.name.charAt(0).toUpperCase();
+  return false;
+}
+
+/* ---------------- REVIEWS ---------------- */
+document.getElementById('starInput').addEventListener('click', (e)=>{
+  if(e.target.tagName==='SPAN'){
+    selectedStars = parseInt(e.target.dataset.v);
+    document.querySelectorAll('#starInput span').forEach(s=>{
+      s.classList.toggle('filled', parseInt(s.dataset.v)<=selectedStars);
+    });
+  }
+});
+function renderReviews(){
+  const avg = reviews.length? (reviews.reduce((a,r)=>a+r.rating,0)/reviews.length).toFixed(1) : '5.0';
+  document.getElementById('statRating').textContent = avg;
+  document.getElementById('reviewList').innerHTML = reviews.map(r=>`
+    <div class="review-card">
+      <div class="stars">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div>
+      <b>${r.name}</b>
+      <p>${r.text}</p>
+    </div>`).join('');
+}
+function submitReview(e){
+  e.preventDefault();
+  if(selectedStars===0){ showToast('Selecione uma nota de 1 a 5 estrelas'); return false; }
+  reviews.unshift({name: document.getElementById('revName').value, rating: selectedStars, text: document.getElementById('revText').value});
+  save();
+  e.target.reset();
+  selectedStars=0;
+  document.querySelectorAll('#starInput span').forEach(s=>s.classList.remove('filled'));
+  renderReviews();
+  showToast('Obrigada pela sua avaliação! 💖');
+  return false;
+}
+
+/* ---------------- CONTACT ---------------- */
+function openWhats(){
+  window.open(`https://wa.me/${WHATS_NUMBER}?text=Olá! Gostaria de agendar um horário na Tay Nail Designer 💅`, '_blank');
+}
+
+/* ---------------- PROFILE / LOYALTY ---------------- */
+function renderLoyalty(){
+  const done = bookings.filter(b=>b.status==='confirmado').length % 10;
+  const track = document.getElementById('loyaltyTrack');
+  let html='';
+  for(let i=1;i<=10;i++){ html += `<div class="loyalty-dot ${i<=done?'done':''}">${i<=done?'✓':i}</div>`; }
+  track.innerHTML = html;
+  updateFavCount();
+}
+function toggleNotif(){
+  notifOn = !notifOn;
+  document.getElementById('notifState').textContent = notifOn? 'Ativadas':'Desativadas';
+  save();
+  showToast(notifOn? 'Notificações ativadas 🔔' : 'Notificações desativadas');
+}
+
+/* ---------------- ADMIN ---------------- */
+function renderAdmin(){
+  document.getElementById('statBookings').textContent = bookings.length;
+  document.getElementById('statClients').textContent = new Set(bookings.map(b=>b.phone)).size;
+  const revenue = bookings.reduce((sum,b)=>{
+    const val = (typeof b.total === 'number') ? b.total : (services.find(s=>s.name===b.service)?.price || 0);
+    return sum + val;
+  },0);
+  document.getElementById('statRevenue').textContent = 'R$ '+revenue.toFixed(2);
+
+  const methodLabel = {pix:'Pix', credito:'Cartão de Crédito', debito:'Cartão de Débito'};
+  const cont = document.getElementById('adminBookings');
+  cont.innerHTML = bookings.length? bookings.map(b=>`
+    <div class="booking-row">
+      <div class="top"><span>${b.name}</span><span class="status ${b.status}">${b.status}</span></div>
+      <div class="meta">${b.service} • ${b.date||'-'} às ${b.time} • ${b.phone}</div>
+      <div class="meta">💰 R$ ${(b.total??0).toFixed ? (b.total).toFixed(2) : Number(b.total||0).toFixed(2)} • ${b.payWhen==='agora' ? 'Pago via '+ (methodLabel[b.payMethod]||'-') : 'A pagar no local'} <span class="status ${b.paymentStatus==='pago'?'confirmado':'pendente'}">${b.paymentStatus||'pendente'}</span></div>
+      <div class="row-actions">
+        <button class="approve" onclick="setStatus(${b.id},'confirmado')">Aprovar</button>
+        <button class="cancel" onclick="setStatus(${b.id},'cancelado')">Cancelar</button>
+        ${b.paymentStatus==='pago' ? `<button class="cancel" style="background:#8a6bd6;" onclick="refundPayment(${b.id})">Reembolsar</button>` : ''}
+      </div>
+    </div>`).join('') : '<p style="font-size:13px;color:var(--text-light);">Nenhum agendamento ainda.</p>';
+
+  document.getElementById('adminServicePrices').innerHTML = services.map(s=>`
+    <div class="booking-row">
+      <div class="top"><span>${s.name}</span></div>
+      <div class="row-actions">
+        <input type="number" step="0.01" value="${s.price}" style="width:100px;" onchange="updatePrice(${s.id}, this.value)">
+        <button class="cancel" onclick="removeService(${s.id})">Remover</button>
+      </div>
+    </div>`).join('');
+
+  renderFinanceChart();
+  renderMethodTable();
+  renderPaymentHistory();
+}
+
+/* ---------------- FINANCE CHART ---------------- */
+function getMonthKey(dateStr){
+  if(!dateStr) return null;
+  const d = new Date(dateStr+'T00:00:00');
+  if(isNaN(d)) return null;
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+}
+function monthLabel(key){
+  const [y,m] = key.split('-');
+  const names = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  return names[parseInt(m)-1]+'/'+y.slice(2);
+}
+function renderFinanceChart(){
+  const canvas = document.getElementById('revenueChart');
+  if(!canvas) return;
+  const range = parseInt(document.getElementById('chartRangeSelect')?.value || 6);
+
+  // build list of last `range` months (including current)
+  const now = new Date();
+  const months = [];
+  for(let i=range-1;i>=0;i--){
+    const d = new Date(now.getFullYear(), now.getMonth()-i, 1);
+    months.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'));
+  }
+
+  const data = {};
+  months.forEach(m=> data[m] = {pago:0, pendente:0, reembolsado:0});
+  bookings.forEach(b=>{
+    const key = getMonthKey(b.date);
+    if(key && data[key]){
+      const status = b.paymentStatus || 'pendente';
+      data[key][status] = (data[key][status]||0) + Number(b.total||0);
+    }
+  });
+
+  const maxVal = Math.max(1, ...months.map(m=> data[m].pago + data[m].pendente + data[m].reembolsado));
+
+  // canvas setup (retina-friendly)
+  const dpr = window.devicePixelRatio || 1;
+  const cssWidth = canvas.parentElement.clientWidth - 32;
+  const cssHeight = 180;
+  canvas.width = cssWidth * dpr;
+  canvas.height = cssHeight * dpr;
+  canvas.style.width = cssWidth+'px';
+  canvas.style.height = cssHeight+'px';
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,cssWidth,cssHeight);
+
+  const paddingBottom = 26, paddingTop = 10;
+  const chartH = cssHeight - paddingBottom - paddingTop;
+  const barSlot = cssWidth / months.length;
+  const barW = Math.min(28, barSlot*0.5);
+
+  const colors = {pago:'#4caf7d', pendente:'#c9a15a', reembolsado:'#8a6bd6'};
+
+  months.forEach((m, i)=>{
+    const x = i*barSlot + barSlot/2 - barW/2;
+    let yCursor = cssHeight - paddingBottom;
+    ['pago','pendente','reembolsado'].forEach(status=>{
+      const val = data[m][status];
+      const h = (val/maxVal) * chartH;
+      if(h>0){
+        ctx.fillStyle = colors[status];
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(x, yCursor-h, barW, h, 3) : ctx.rect(x, yCursor-h, barW, h);
+        ctx.fill();
+        yCursor -= h;
+      }
+    });
+    ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('color') || '#8a7a73';
+    ctx.font = '10px Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#8a7a73';
+    ctx.fillText(monthLabel(m), x+barW/2, cssHeight-8);
+  });
+}
+
+/* ---------------- PAYMENT METHOD TABLE ---------------- */
+function renderMethodTable(){
+  const tableEl = document.getElementById('methodTable');
+  if(!tableEl) return;
+  const methods = [
+    {key:'pix', label:'🔑 Pix'},
+    {key:'credito', label:'💳 Cartão de Crédito'},
+    {key:'debito', label:'🏧 Cartão de Débito'},
+    {key:'local', label:'📍 A pagar no local'}
+  ];
+  const totals = {};
+  const counts = {};
+  methods.forEach(m=>{ totals[m.key]=0; counts[m.key]=0; });
+
+  bookings.forEach(b=>{
+    const key = b.payWhen==='agora' ? b.payMethod : 'local';
+    if(totals[key] !== undefined){
+      totals[key] += Number(b.total||0);
+      counts[key] += 1;
+    }
+  });
+
+  const grandTotal = Object.values(totals).reduce((a,b)=>a+b,0) || 1;
+
+  tableEl.innerHTML = `
+    <thead><tr><th>Forma</th><th>Qtd.</th><th>Total</th><th>%</th></tr></thead>
+    <tbody>
+      ${methods.map(m=>{
+        const pct = (totals[m.key]/grandTotal*100);
+        return `<tr>
+          <td>${m.label}<div class="bar-wrap"><div class="bar-fill" style="width:${pct.toFixed(1)}%"></div></div></td>
+          <td>${counts[m.key]}</td>
+          <td class="val">R$ ${totals[m.key].toFixed(2)}</td>
+          <td>${pct.toFixed(1)}%</td>
+        </tr>`;
+      }).join('')}
+    </tbody>
+    <tfoot><tr><td>Total geral</td><td>${Object.values(counts).reduce((a,b)=>a+b,0)}</td><td class="val">R$ ${grandTotal.toFixed(2)}</td><td>100%</td></tr></tfoot>
+  `;
+}
+
+function setStatus(id, status){
+  const b = bookings.find(b=>b.id===id);
+  if(b){ b.status = status; save(); renderAdmin(); renderLoyalty(); showToast('Status atualizado!'); }
+}
+function refundPayment(id){
+  const b = bookings.find(b=>b.id===id);
+  if(b){ b.paymentStatus='reembolsado'; save(); renderAdmin(); showToast('Pagamento marcado como reembolsado.'); }
+}
+
+/* ---------------- PAYMENT HISTORY ---------------- */
+function clearPaymentFilters(){
+  document.getElementById('filterDate').value='';
+  document.getElementById('filterClient').value='';
+  document.getElementById('filterMethod').value='';
+  document.getElementById('filterStatus').value='';
+  renderPaymentHistory();
+}
+function renderPaymentHistory(){
+  const listEl = document.getElementById('paymentHistoryList');
+  const summaryEl = document.getElementById('paySummaryRow');
+  if(!listEl) return;
+  const methodLabel = {pix:'Pix', credito:'Cartão de Crédito', debito:'Cartão de Débito'};
+
+  const fDate = document.getElementById('filterDate').value;
+  const fClient = document.getElementById('filterClient').value.trim().toLowerCase();
+  const fMethod = document.getElementById('filterMethod').value;
+  const fStatus = document.getElementById('filterStatus').value;
+
+  let list = bookings.filter(b=>{
+    if(fDate && b.date !== fDate) return false;
+    if(fClient && !(b.name||'').toLowerCase().includes(fClient)) return false;
+    if(fMethod){
+      if(fMethod==='local'){ if(b.payWhen!=='local') return false; }
+      else { if(b.payWhen!=='agora' || b.payMethod!==fMethod) return false; }
+    }
+    if(fStatus && (b.paymentStatus||'pendente') !== fStatus) return false;
+    return true;
+  });
+
+  const totalPago = list.filter(b=>b.paymentStatus==='pago').reduce((s,b)=>s+Number(b.total||0),0);
+  const totalPendente = list.filter(b=>(b.paymentStatus||'pendente')==='pendente').reduce((s,b)=>s+Number(b.total||0),0);
+  const totalReembolsado = list.filter(b=>b.paymentStatus==='reembolsado').reduce((s,b)=>s+Number(b.total||0),0);
+
+  summaryEl.innerHTML = `
+    <div class="pay-summary-chip"><div class="n">R$ ${totalPago.toFixed(2)}</div><div class="l">Recebido</div></div>
+    <div class="pay-summary-chip"><div class="n">R$ ${totalPendente.toFixed(2)}</div><div class="l">Pendente</div></div>
+    <div class="pay-summary-chip"><div class="n">R$ ${totalReembolsado.toFixed(2)}</div><div class="l">Reembolsado</div></div>
+  `;
+
+  listEl.innerHTML = list.length ? list.map(b=>{
+    const status = b.paymentStatus || 'pendente';
+    const methodTxt = b.payWhen==='agora' ? (methodLabel[b.payMethod]||'-') : 'A pagar no local';
+    return `
+    <div class="payment-row">
+      <div class="top"><span>${b.name}</span><span class="amt">R$ ${Number(b.total||0).toFixed(2)}</span></div>
+      <div class="meta">${b.service} • ${b.date||'-'} às ${b.time}</div>
+      <div class="meta">${methodTxt} <span class="status ${status}">${status}</span></div>
+      ${status==='pago' ? `<div class="row-actions"><button class="cancel" style="background:#8a6bd6;" onclick="refundPayment(${b.id})">Reembolsar</button></div>` : ''}
+    </div>`;
+  }).join('') : '<p style="font-size:13px;color:var(--text-light);">Nenhum pagamento encontrado com esses filtros.</p>';
+}
+function updatePrice(id, value){
+  const s = services.find(s=>s.id===id);
+  if(s){ s.price = parseFloat(value); save(); renderServices(); showToast('Preço atualizado!'); }
+}
+function removeService(id){
+  services = services.filter(s=>s.id!==id);
+  save(); renderServices(); renderAdmin(); showToast('Serviço removido.');
+}
+function addService(e){
+  e.preventDefault();
+  const name = document.getElementById('newServiceName').value;
+  const price = parseFloat(document.getElementById('newServicePrice').value);
+  services.push({id:Date.now(), name, desc:'Novo serviço exclusivo Tay Nail Designer.', price, img:"https://images.unsplash.com/photo-1604654894610-df63bc536371?w=300&q=80"});
+  save(); renderServices(); renderAdmin(); e.target.reset();
+  showToast('Serviço adicionado!');
+  return false;
+}
+
+/* ---------------- TOAST ---------------- */
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2500);
+}
+
+/* ---------------- INIT ---------------- */
+renderNav();
+renderServices();
+renderGallery();
+renderReviews();
+renderLoyalty();
+document.getElementById('notifState').textContent = notifOn? 'Ativadas':'Desativadas';
+goTo('home');
+</script>
+</body>
+</html>
